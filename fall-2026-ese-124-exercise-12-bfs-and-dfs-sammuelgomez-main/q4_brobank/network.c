@@ -41,10 +41,15 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
     for (int i = 0; i < net->n; i++)
         parent[i] = -1;                 /* -1 = no parent yet */
 
+    int found = 0;
     seen[src] = 1;                      /* mark seen when we PUSH */
     queue[tail++] = src;
     while (head < tail) {               /* while the queue is not empty */
         int u = queue[head++];
+        if (u == dst) {                 /* check the goal right after the pop */
+            found = 1;
+            break;
+        }
         for (int v = 0; v < net->n; v++) {          /* v = 0, 1, 2, ... in order */
             if (net->adj[u][v] == 1 && seen[v] == 0) {
                 seen[v] = 1;
@@ -53,7 +58,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
             }
         }
     }
-    if (seen[dst] == 0)
+    if (found == 0)
         return -1;                      /* dst is not reachable */
 
     /* walk parent[] back from the goal: dst, ..., src */

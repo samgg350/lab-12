@@ -54,10 +54,15 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
     for (int i = 0; i < d->n; i++)
         parent[i] = -1;                 /* -1 = no parent yet */
 
+    int found = 0;
     seen[src] = 1;                      /* mark seen when we PUSH */
     queue[tail++] = src;
     while (head < tail) {               /* while the queue is not empty */
         int u = queue[head++];
+        if (u == dst) {                 /* check the goal right after the pop */
+            found = 1;
+            break;
+        }
         for (int v = 0; v < d->n; v++) {            /* try words in FILE order */
             if (seen[v] == 0 && one_letter_apart(d->word[u], d->word[v]) == 1) {
                 seen[v] = 1;
@@ -66,7 +71,7 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
             }
         }
     }
-    if (seen[dst] == 0)
+    if (found == 0)
         return -1;                      /* no ladder */
 
     /* walk parent[] back from the goal: dst, ..., src */

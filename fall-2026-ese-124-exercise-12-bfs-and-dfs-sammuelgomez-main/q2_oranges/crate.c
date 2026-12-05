@@ -88,6 +88,8 @@ int rot_all(Crate *k) {
     static Queue q;
     int rotted[Q_CAP + 1] = {0};        /* rotted[m] = how many rot in minute m */
     int last = 0;
+    int dr[4] = {-1, 0, 1, 0};          /* Up, Right, Down, Left */
+    int dc[4] = {0, 1, 0, -1};
 
     /* 1. push EVERY rotten orange with minute 0 */
     q_init(&q);
@@ -102,24 +104,14 @@ int rot_all(Crate *k) {
         q_pop(&q, &r, &c, &minute);
         last = minute;                  /* minutes come out in order, so the last one is the biggest */
 
-        if (r - 1 >= 0 && k->cell[r - 1][c] == '1') {         /* up */
-            k->cell[r - 1][c] = '2';                            /* rot it NOW */
-            q_push(&q, r - 1, c, minute + 1);
-            rotted[minute + 1]++;
-        }
-        if (c + 1 < k->cols && k->cell[r][c + 1] == '1') {    /* right */
-            k->cell[r][c + 1] = '2';
-            q_push(&q, r, c + 1, minute + 1);
-            rotted[minute + 1]++;
-        }
-        if (r + 1 < k->rows && k->cell[r + 1][c] == '1') {    /* down */
-            k->cell[r + 1][c] = '2';
-            q_push(&q, r + 1, c, minute + 1);
-            rotted[minute + 1]++;
-        }
-        if (c - 1 >= 0 && k->cell[r][c - 1] == '1') {         /* left */
-            k->cell[r][c - 1] = '2';
-            q_push(&q, r, c - 1, minute + 1);
+        for (int i = 0; i < 4; i++) {   /* the 4 neighbors: Up, Right, Down, Left */
+            int nr = r + dr[i], nc = c + dc[i];
+            if (nr < 0 || nr >= k->rows || nc < 0 || nc >= k->cols)
+                continue;               /* off the grid */
+            if (k->cell[nr][nc] != '1')
+                continue;               /* not a fresh orange */
+            k->cell[nr][nc] = '2';      /* rot it NOW, so it is never pushed twice */
+            q_push(&q, nr, nc, minute + 1);
             rotted[minute + 1]++;
         }
     }
