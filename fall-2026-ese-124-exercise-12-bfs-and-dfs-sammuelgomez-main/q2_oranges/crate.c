@@ -98,11 +98,11 @@ int rot_all(Crate *k) {
             if (k->cell[r][c] == '2')
                 q_push(&q, r, c, 0);
 
-    /* 2. BFS: take out one rotten orange, rot its fresh neighbors */
+    /* 2. BFS: pop one, rot its fresh neighbors */
     while (q_is_empty(&q) == 0) {
         int r, c, minute;
         q_pop(&q, &r, &c, &minute);
-        last = minute;                  /* minutes come out in order, so the last one is the biggest */
+        last = minute;                  /* last pop = biggest minute */
 
         for (int i = 0; i < 4; i++) {   /* the 4 neighbors: Up, Right, Down, Left */
             int nr = r + dr[i], nc = c + dc[i];
@@ -110,7 +110,7 @@ int rot_all(Crate *k) {
                 continue;               /* off the grid */
             if (k->cell[nr][nc] != '1')
                 continue;               /* not a fresh orange */
-            k->cell[nr][nc] = '2';      /* rot it NOW, so it is never pushed twice */
+            k->cell[nr][nc] = '2';      /* rot it NOW (pushed only once) */
             q_push(&q, nr, nc, minute + 1);
             rotted[minute + 1]++;
         }

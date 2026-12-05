@@ -14,7 +14,7 @@ int load_words(const char *fname, Dict *d) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '\0')
             continue;
-        /* already MAX_WORDS words, or no room for the word and its '\0' */
+        /* too many words, or word too long */
         if (d->n == MAX_WORDS || (int)strlen(line) >= WORD_LEN) {
             fclose(fp);
             return -1;
@@ -74,7 +74,7 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
     if (found == 0)
         return -1;                      /* no ladder */
 
-    /* walk parent[] back from the goal: dst, ..., src */
+    /* walk parent[] back from the goal */
     int back[MAX_WORDS];
     int len = 0, v = dst;
     while (v != -1) {
@@ -82,7 +82,7 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
         v = parent[v];
     }
 
-    /* turn it around so path goes src -> dst */
+    /* reverse it: start to goal */
     for (int i = 0; i < len; i++)
         path[i] = back[len - 1 - i];
     return len - 1;                     /* steps = words on the path - 1 */

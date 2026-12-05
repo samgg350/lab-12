@@ -61,7 +61,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
     if (found == 0)
         return -1;                      /* dst is not reachable */
 
-    /* walk parent[] back from the goal: dst, ..., src */
+    /* walk parent[] back from the goal */
     int back[MAX_ACC];
     int len = 0, v = dst;
     while (v != -1) {
@@ -69,7 +69,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
         v = parent[v];
     }
 
-    /* turn it around so path goes src -> dst */
+    /* reverse it: start to goal */
     for (int i = 0; i < len; i++)
         path[i] = back[len - 1 - i];
     return len - 1;                     /* hops = names on the path - 1 */

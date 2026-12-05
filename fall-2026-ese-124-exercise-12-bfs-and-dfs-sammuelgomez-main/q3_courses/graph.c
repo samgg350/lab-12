@@ -104,7 +104,7 @@ int semesters(const Graph *g) {
     for (int i = 0; i < g->n; i++)
         level[i] = 1;                   /* every course starts in semester 1 */
 
-    /* walk the study order: a next course is at least one semester later */
+    /* a next course is at least one semester later */
     for (int i = 0; i < g->n; i++) {
         int u = order[i];
         for (int v = 0; v < g->n; v++)
