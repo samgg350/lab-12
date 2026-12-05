@@ -1,0 +1,12 @@
+WORDS=30
+LADDER cold->cord->card->ward->warm STEPS=4
+LADDER code->node->nose->rose STEPS=3
+LADDER cave->gave->give->live->love STEPS=4
+LADDER coat->cost STEPS=1
+LADDER cold STEPS=0
+LADDER bolt->boat->coat->cost->cast->mast STEPS=5
+LADDER note->nose->lose->lost->cost->coat->boat->bolt->bold->cold->cord->card->ward STEPS=12
+LADDER cold heat NOT IN DICTIONARY
+INVALID lost
+PUZZLES=8
+SOLVED=7

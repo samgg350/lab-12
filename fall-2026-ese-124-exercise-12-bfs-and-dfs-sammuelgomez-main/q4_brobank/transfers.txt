@@ -1,0 +1,18 @@
+SEND Alice Bro
+SEND Alice Chen
+SEND Bro Dana
+SEND Chen Dana
+SEND Dana Eli
+PATH Alice Eli
+SEND Chen Eli
+PATH Alice Eli
+PATH Eli Alice
+REACH Alice
+REACH Eli
+SEND Eli Fay
+SEND Fay Bro
+PATH Chen Bro
+PATH Alice Zed
+SEND Bro Bro
+REACH Fay
+PATH Dana Dana
