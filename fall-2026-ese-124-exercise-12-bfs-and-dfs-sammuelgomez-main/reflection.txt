@@ -1,7 +1,7 @@
 ESE 124 Exercise 12 - Reflection  (about 3 minutes)
 Type a short answer after each colon. Keep every label.
 
-Name: 
+Name: Sammuel Gomez
 Hardest question (Q1-Q5): Q3
 One bug I fixed (one sentence): My BFS kept searching after it reached the goal, so I added a goal check right after the pop.
 Big-O of my Q4 BFS (V accounts, matrix): O(V^2)
