@@ -35,18 +35,7 @@
 int main(void) {
     /* TODO. Tip: declare the dictionary as  static Dict d;  (it is big). */
     static Dict d;
-    FILE *fp;
-    char line[100];
-    char a[WORD_LEN];
-    char b[WORD_LEN];
-    char extra[2];
-    int path[MAX_WORDS];
-    int result, src, dst, steps;
-    int puzzles = 0;
-    int solved = 0;
-
-    /* read the dictionary */
-    result = load_words("words.txt", &d);
+    int result = load_words("words.txt", &d);
     if (result == 0) {
         printf("Cannot open words.txt\n");
         return 1;
@@ -55,51 +44,42 @@ int main(void) {
         printf("Invalid dictionary\n");
         return 1;
     }
-
-    /* open the puzzles */
-    fp = fopen("puzzles.txt", "r");
+    FILE *fp = fopen("puzzles.txt", "r");
     if (fp == NULL) {
         printf("Cannot open puzzles.txt\n");
         return 1;
     }
 
     printf("WORDS=%d\n", d.n);
-
-    /* read every puzzle line */
-    while (fgets(line, 100, fp) != NULL) {
-        /* remove the line end */
+    char line[100], a[WORD_LEN], b[WORD_LEN], extra[2];
+    int path[MAX_WORDS];
+    int puzzles = 0, solved = 0;
+    while (fgets(line, sizeof line, fp) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-
-        /* skip empty lines */
-        if (strlen(line) > 0) {
-
-            /* a puzzle must be exactly 2 words */
-            if (sscanf(line, "%11s %11s %1s", a, b, extra) != 2) {
-                printf("INVALID %s\n", line);
+        if (line[0] == '\0')
+            continue;
+        if (sscanf(line, "%11s %11s %1s", a, b, extra) != 2) {
+            printf("INVALID %s\n", line);               /* not exactly 2 words */
+        } else {
+            puzzles++;
+            int src = find_word(&d, a);
+            int dst = find_word(&d, b);
+            if (src == -1 || dst == -1) {
+                printf("LADDER %s %s NOT IN DICTIONARY\n", a, b);
             } else {
-                puzzles++;
-                src = find_word(&d, a);
-                dst = find_word(&d, b);
-
-                if (src == -1 || dst == -1) {
-                    printf("LADDER %s %s NOT IN DICTIONARY\n", a, b);
+                int steps = ladder_bfs(&d, src, dst, path);
+                if (steps == -1) {
+                    printf("LADDER %s %s NONE\n", a, b);
                 } else {
-                    steps = ladder_bfs(&d, src, dst, path);
-                    if (steps == -1) {
-                        printf("LADDER %s %s NONE\n", a, b);
-                    } else {
-                        printf("LADDER ");
-                        print_ladder(&d, path, steps);
-                        printf(" STEPS=%d\n", steps);
-                        solved++;
-                    }
+                    printf("LADDER ");
+                    print_ladder(&d, path, steps);
+                    printf(" STEPS=%d\n", steps);
+                    solved++;
                 }
             }
         }
     }
-
     fclose(fp);
-
     printf("PUZZLES=%d\n", puzzles);
     printf("SOLVED=%d\n", solved);
     return 0;

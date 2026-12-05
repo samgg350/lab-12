@@ -26,11 +26,7 @@ int main(void) {
     /* TODO */
     Graph g;
     int edges;
-    int result;
-    int order[MAX_C];
-
-    /* read the courses (UNKNOWN lines are printed here) */
-    result = load_courses("courses.txt", &g, &edges);
+    int result = load_courses("courses.txt", &g, &edges);   /* prints the UNKNOWN lines */
     if (result == 0) {
         printf("Cannot open courses.txt\n");
         return 1;
@@ -43,26 +39,21 @@ int main(void) {
     printf("COURSES=%d\n", g.n);
     printf("PREREQS=%d\n", edges);
 
-    /* topo_order gives 0 when there is a cycle */
-    if (topo_order(&g, order) == 0) {
+    int order[MAX_C];
+    if (topo_order(&g, order) == 0) {                       /* 0 = cycle */
         printf("CYCLE=YES\n");
         printf("ORDER=NONE\n");
         printf("SEMESTERS=NONE\n");
     } else {
         printf("CYCLE=NO\n");
-
-        /* print the names with a comma between them */
         printf("ORDER=");
         for (int i = 0; i < g.n; i++) {
-            if (i > 0) {
-                printf(",");
-            }
+            if (i > 0)
+                printf(",");                                /* a comma between names */
             printf("%s", g.name[order[i]]);
         }
         printf("\n");
-
         printf("SEMESTERS=%d\n", semesters(&g));
     }
-
     return 0;
 }

@@ -34,95 +34,61 @@
 
 int main(void) {
     /* TODO. Tip: sscanf(line, "SEND %15s %15s %1s", a, b, extra) == 2 means exactly 2 names. */
-    Network net;
-    FILE *fp;
-    char line[100];
-    char a[NAME_LEN];
-    char b[NAME_LEN];
-    char extra[2];
-    int path[MAX_ACC];
-    int from, to, hops;
-    int sends = 0;
-    int queries = 0;
-
-    /* open the file */
-    fp = fopen("transfers.txt", "r");
+    FILE *fp = fopen("transfers.txt", "r");
     if (fp == NULL) {
         printf("Cannot open transfers.txt\n");
         return 1;
     }
-
-    /* start with no accounts */
+    Network net;
     net_init(&net);
-
-    /* read every line */
-    while (fgets(line, 100, fp) != NULL) {
-        /* remove the line end */
+    char line[100], a[NAME_LEN], b[NAME_LEN], extra[2];
+    int path[MAX_ACC];
+    int sends = 0, queries = 0;
+    while (fgets(line, sizeof line, fp) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-
-        /* skip empty lines */
-        if (strlen(line) > 0) {
-
-            /* SEND A B */
-            if (sscanf(line, "SEND %15s %15s %1s", a, b, extra) == 2) {
-                /* sending to yourself is not allowed */
-                if (strcmp(a, b) == 0) {
-                    printf("INVALID %s\n", line);
-                } else {
-                    from = get_id(&net, a);
-                    to = get_id(&net, b);
-
-                    /* -1 means the network is full */
-                    if (from == -1 || to == -1) {
-                        printf("INVALID %s\n", line);
-                    } else {
-                        add_send(&net, from, to);
-                        sends++;
-                    }
-                }
-            }
-
-            /* PATH A B */
-            else if (sscanf(line, "PATH %15s %15s %1s", a, b, extra) == 2) {
-                queries++;
-                from = find_id(&net, a);
-                to = find_id(&net, b);
-
+        if (line[0] == '\0')
+            continue;
+        if (sscanf(line, "SEND %15s %15s %1s", a, b, extra) == 2) {
+            if (strcmp(a, b) == 0) {
+                printf("INVALID %s\n", line);           /* sending to yourself */
+            } else {
+                int from = get_id(&net, a);
+                int to = get_id(&net, b);
                 if (from == -1 || to == -1) {
-                    printf("PATH %s %s UNKNOWN\n", a, b);
+                    printf("INVALID %s\n", line);       /* more than MAX_ACC accounts */
                 } else {
-                    hops = bfs_path(&net, from, to, path);
-                    if (hops == -1) {
-                        printf("PATH %s %s NONE\n", a, b);
-                    } else {
-                        printf("PATH ");
-                        print_path(&net, path, hops);
-                        printf(" HOPS=%d\n", hops);
-                    }
+                    add_send(&net, from, to);
+                    sends++;
                 }
             }
-
-            /* REACH A */
-            else if (sscanf(line, "REACH %15s %1s", a, extra) == 1) {
-                queries++;
-                from = find_id(&net, a);
-
-                if (from == -1) {
-                    printf("REACH %s UNKNOWN\n", a);
+        } else if (sscanf(line, "PATH %15s %15s %1s", a, b, extra) == 2) {
+            queries++;
+            int from = find_id(&net, a);
+            int to = find_id(&net, b);
+            if (from == -1 || to == -1) {
+                printf("PATH %s %s UNKNOWN\n", a, b);
+            } else {
+                int hops = bfs_path(&net, from, to, path);
+                if (hops == -1) {
+                    printf("PATH %s %s NONE\n", a, b);
                 } else {
-                    printf("REACH %s COUNT=%d\n", a, reach_count(&net, from));
+                    printf("PATH ");
+                    print_path(&net, path, hops);
+                    printf(" HOPS=%d\n", hops);
                 }
             }
-
-            /* anything else */
-            else {
-                printf("INVALID %s\n", line);
-            }
+        } else if (sscanf(line, "REACH %15s %1s", a, extra) == 1) {
+            queries++;
+            int from = find_id(&net, a);
+            if (from == -1)
+                printf("REACH %s UNKNOWN\n", a);
+            else
+                printf("REACH %s COUNT=%d\n", a, reach_count(&net, from));
+        } else {
+            printf("INVALID %s\n", line);               /* anything else */
         }
     }
-
     fclose(fp);
-
     printf("ACCOUNTS=%d\n", net.n);
     printf("SENDS=%d\n", sends);
     printf("QUERIES=%d\n", queries);
