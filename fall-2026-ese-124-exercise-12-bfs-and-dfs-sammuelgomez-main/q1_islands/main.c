@@ -24,6 +24,25 @@
 
 int main(void) {
     /* TODO: load_grid("grid.txt", &g), handle 0 / -1, count_islands, print ISLANDS and LARGEST */
-    printf("TODO: Q1\n");
+    Grid g;
+    int result;
+    int count;
+    int largest;
+
+    /* read the map */
+    result = load_grid("grid.txt", &g);
+    if (result == 0) {
+        printf("Cannot open grid.txt\n");
+        return 1;
+    }
+    if (result == -1) {
+        printf("Invalid grid\n");
+        return 1;
+    }
+
+    /* find the islands */
+    count = count_islands(&g, &largest);
+    printf("ISLANDS=%d\n", count);
+    printf("LARGEST=%d\n", largest);
     return 0;
 }

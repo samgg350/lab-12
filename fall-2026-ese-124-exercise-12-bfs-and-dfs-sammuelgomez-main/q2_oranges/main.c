@@ -28,6 +28,37 @@
 
 int main(void) {
     /* TODO */
-    printf("TODO: Q2\n");
+    Crate k;
+    int result;
+    int minutes;
+    int fresh_left;
+
+    /* read the crate */
+    result = load_crate("crate.txt", &k);
+    if (result == 0) {
+        printf("Cannot open crate.txt\n");
+        return 1;
+    }
+    if (result == -1) {
+        printf("Invalid crate\n");
+        return 1;
+    }
+
+    /* count before anything rots */
+    printf("FRESH=%d\n", count_cells(&k, '1'));
+    printf("ROTTEN=%d\n", count_cells(&k, '2'));
+
+    /* let the oranges rot */
+    minutes = rot_all(&k);
+
+    /* count the fresh ones that never rotted */
+    fresh_left = count_cells(&k, '1');
+    printf("FRESH_LEFT=%d\n", fresh_left);
+
+    /* if some fresh oranges are left the time is -1 */
+    if (fresh_left > 0) {
+        minutes = -1;
+    }
+    printf("TIME=%d\n", minutes);
     return 0;
 }

@@ -10,12 +10,15 @@ CC     = gcc
 CFLAGS = -Wall -Wextra -std=c11
 
 # TODO: network target
-
+network: main.c network.c network.h
+	$(CC) $(CFLAGS) main.c network.c -o network
 
 # TODO: run target
-
+run: network
+	./network
 
 # TODO: clean target
-
+clean:
+	rm -f network network.exe
 
 .PHONY: run clean

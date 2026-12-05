@@ -10,12 +10,15 @@ CC     = gcc
 CFLAGS = -Wall -Wextra -std=c11
 
 # TODO: schedule target
-
+schedule: main.c graph.c graph.h
+	$(CC) $(CFLAGS) main.c graph.c -o schedule
 
 # TODO: run target
-
+run: schedule
+	./schedule
 
 # TODO: clean target
-
+clean:
+	rm -f schedule schedule.exe
 
 .PHONY: run clean

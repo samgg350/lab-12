@@ -12,5 +12,10 @@ typedef struct {
 
 /* TODO: add the prototype of EVERY function in ladder.c here:
      load_words, find_word, one_letter_apart, ladder_bfs, print_ladder */
+int load_words(const char *fname, Dict *d);
+int find_word(const Dict *d, const char *w);
+int one_letter_apart(const char *a, const char *b);
+int ladder_bfs(const Dict *d, int src, int dst, int path[]);
+void print_ladder(const Dict *d, const int path[], int steps);
 
 #endif

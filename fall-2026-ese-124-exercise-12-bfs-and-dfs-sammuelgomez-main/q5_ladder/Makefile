@@ -10,12 +10,15 @@ CC     = gcc
 CFLAGS = -Wall -Wextra -std=c11
 
 # TODO: ladder target
-
+ladder: main.c ladder.c ladder.h
+	$(CC) $(CFLAGS) main.c ladder.c -o ladder
 
 # TODO: run target
-
+run: ladder
+	./ladder
 
 # TODO: clean target
-
+clean:
+	rm -f ladder ladder.exe
 
 .PHONY: run clean
