@@ -40,7 +40,7 @@ int main(void) {
     printf("PREREQS=%d\n", edges);
 
     int order[MAX_C];
-    if (topo_order(&g, order) == 0) {                       /* 0 = cycle */
+    if (topo_order(&g, order) == 0) {                       /* 0 means a cycle */
         printf("CYCLE=YES\n");
         printf("ORDER=NONE\n");
         printf("SEMESTERS=NONE\n");

@@ -14,7 +14,7 @@ int load_words(const char *fname, Dict *d) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '\0')
             continue;
-        /* too many words, or word too long */
+        /* too many words or a word too long */
         if (d->n == MAX_WORDS || (int)strlen(line) >= WORD_LEN) {
             fclose(fp);
             return -1;
@@ -52,7 +52,7 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
     int seen[MAX_WORDS] = {0};
     int head = 0, tail = 0;
     for (int i = 0; i < d->n; i++)
-        parent[i] = -1;                 /* -1 = no parent yet */
+        parent[i] = -1;                 /* no parent yet */
 
     int found = 0;
     seen[src] = 1;                      /* mark seen when we PUSH */
@@ -74,7 +74,7 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
     if (found == 0)
         return -1;                      /* no ladder */
 
-    /* walk parent[] back from the goal */
+    /* walk parent back from the goal */
     int back[MAX_WORDS];
     int len = 0, v = dst;
     while (v != -1) {
@@ -82,15 +82,15 @@ int ladder_bfs(const Dict *d, int src, int dst, int path[]) {
         v = parent[v];
     }
 
-    /* reverse it: start to goal */
+    /* flip it so it goes start to goal */
     for (int i = 0; i < len; i++)
         path[i] = back[len - 1 - i];
-    return len - 1;                     /* steps = words on the path - 1 */
+    return len - 1;                     /* steps is one less than the words */
 }
 
 void print_ladder(const Dict *d, const int path[], int steps) {
     /* TODO: cold->cord->card   (no newline) */
-    for (int i = 0; i <= steps; i++) {  /* steps + 1 words */
+    for (int i = 0; i <= steps; i++) {  /* one more word than steps */
         if (i > 0)
             printf("->");               /* an arrow between words */
         printf("%s", d->word[path[i]]);

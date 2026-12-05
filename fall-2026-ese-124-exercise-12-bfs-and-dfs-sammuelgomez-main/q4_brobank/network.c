@@ -29,7 +29,7 @@ int get_id(Network *net, const char *name) {
 
 void add_send(Network *net, int from, int to) {
     /* TODO */
-    net->adj[from][to] = 1;             /* edge from -> to */
+    net->adj[from][to] = 1;             /* add the edge */
 }
 
 int bfs_path(const Network *net, int src, int dst, int path[]) {
@@ -39,7 +39,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
     int seen[MAX_ACC] = {0};
     int head = 0, tail = 0;
     for (int i = 0; i < net->n; i++)
-        parent[i] = -1;                 /* -1 = no parent yet */
+        parent[i] = -1;                 /* no parent yet */
 
     int found = 0;
     seen[src] = 1;                      /* mark seen when we PUSH */
@@ -50,7 +50,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
             found = 1;
             break;
         }
-        for (int v = 0; v < net->n; v++) {          /* v = 0, 1, 2, ... in order */
+        for (int v = 0; v < net->n; v++) {          /* check v in order from 0 */
             if (net->adj[u][v] == 1 && seen[v] == 0) {
                 seen[v] = 1;
                 parent[v] = u;
@@ -61,7 +61,7 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
     if (found == 0)
         return -1;                      /* dst is not reachable */
 
-    /* walk parent[] back from the goal */
+    /* walk parent back from the goal */
     int back[MAX_ACC];
     int len = 0, v = dst;
     while (v != -1) {
@@ -69,10 +69,10 @@ int bfs_path(const Network *net, int src, int dst, int path[]) {
         v = parent[v];
     }
 
-    /* reverse it: start to goal */
+    /* flip it so it goes start to goal */
     for (int i = 0; i < len; i++)
         path[i] = back[len - 1 - i];
-    return len - 1;                     /* hops = names on the path - 1 */
+    return len - 1;                     /* hops is one less than the names */
 }
 
 int reach_count(const Network *net, int src) {
@@ -98,7 +98,7 @@ int reach_count(const Network *net, int src) {
 
 void print_path(const Network *net, const int path[], int hops) {
     /* TODO: Alice->Bro->Dana   (no spaces, no newline) */
-    for (int i = 0; i <= hops; i++) {   /* hops + 1 names */
+    for (int i = 0; i <= hops; i++) {   /* one more name than hops */
         if (i > 0)
             printf("->");               /* an arrow between names */
         printf("%s", net->name[path[i]]);

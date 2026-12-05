@@ -20,7 +20,7 @@ int load_courses(const char *fname, Graph *g, int *edges) {
         return 0;
     char line[100];
 
-    /* first line: n, it must be 1 to MAX_C */
+    /* first line has n and it must be 1 to MAX_C */
     if (fgets(line, sizeof line, fp) == NULL || sscanf(line, "%d", &g->n) != 1) {
         fclose(fp);
         return -1;
@@ -30,7 +30,7 @@ int load_courses(const char *fname, Graph *g, int *edges) {
         return -1;
     }
 
-    /* the n course names, one per line */
+    /* the n course names one per line */
     for (int i = 0; i < g->n; i++) {
         if (fgets(line, sizeof line, fp) == NULL || sscanf(line, "%15s", g->name[i]) != 1) {
             fclose(fp);
@@ -68,7 +68,7 @@ int dfs_visit(const Graph *g, int u, int color[], int post[], int *count) {
     for (int v = 0; v < g->n; v++) {
         if (g->adj[u][v] == 1) {
             if (color[v] == GRAY)
-                return 1;               /* back to the path: a cycle */
+                return 1;               /* back on the path means a cycle */
             if (color[v] == WHITE)
                 if (dfs_visit(g, v, color, post, count) == 1)
                     return 1;           /* pass the cycle up */

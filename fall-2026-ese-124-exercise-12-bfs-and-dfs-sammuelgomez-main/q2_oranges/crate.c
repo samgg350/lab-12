@@ -35,7 +35,7 @@ int load_crate(const char *fname, Crate *k) {
         return 0;
     char line[100];
 
-    /* first line: R and C */
+    /* first line has R and C */
     if (fgets(line, sizeof line, fp) == NULL || sscanf(line, "%d %d", &k->rows, &k->cols) != 2) {
         fclose(fp);
         return -1;
@@ -58,7 +58,7 @@ int load_crate(const char *fname, Crate *k) {
             return -1;
         }
         for (int c = 0; c < k->cols; c++) {
-            if (line[c] != '0' && line[c] != '1' && line[c] != '2') {   /* only '0', '1' or '2' */
+            if (line[c] != '0' && line[c] != '1' && line[c] != '2') {   /* only 0 or 1 or 2 */
                 fclose(fp);
                 return -1;
             }
@@ -86,37 +86,37 @@ int rot_all(Crate *k) {
              3. print MINUTE m ROTTED=k for m = 1 .. last; return last
        Tip: declare the Queue as  static Queue q;  (it is big). */
     static Queue q;
-    int rotted[Q_CAP + 1] = {0};        /* rotted[m] = how many rot in minute m */
+    int rotted[Q_CAP + 1] = {0};        /* how many rot in each minute */
     int last = 0;
-    int dr[4] = {-1, 0, 1, 0};          /* Up, Right, Down, Left */
+    int dr[4] = {-1, 0, 1, 0};          /* Up Right Down Left */
     int dc[4] = {0, 1, 0, -1};
 
-    /* 1. push EVERY rotten orange with minute 0 */
+    /* step 1 push EVERY rotten orange with minute 0 */
     q_init(&q);
     for (int r = 0; r < k->rows; r++)
         for (int c = 0; c < k->cols; c++)
             if (k->cell[r][c] == '2')
                 q_push(&q, r, c, 0);
 
-    /* 2. BFS: pop one, rot its fresh neighbors */
+    /* step 2 BFS pops one and rots its fresh neighbors */
     while (q_is_empty(&q) == 0) {
         int r, c, minute;
         q_pop(&q, &r, &c, &minute);
-        last = minute;                  /* last pop = biggest minute */
+        last = minute;                  /* the last pop has the biggest minute */
 
-        for (int i = 0; i < 4; i++) {   /* the 4 neighbors: Up, Right, Down, Left */
+        for (int i = 0; i < 4; i++) {   /* the 4 neighbors Up Right Down Left */
             int nr = r + dr[i], nc = c + dc[i];
             if (nr < 0 || nr >= k->rows || nc < 0 || nc >= k->cols)
                 continue;               /* off the grid */
             if (k->cell[nr][nc] != '1')
                 continue;               /* not a fresh orange */
-            k->cell[nr][nc] = '2';      /* rot it NOW (pushed only once) */
+            k->cell[nr][nc] = '2';      /* rot it NOW so it is pushed only once */
             q_push(&q, nr, nc, minute + 1);
             rotted[minute + 1]++;
         }
     }
 
-    /* 3. one line for every minute */
+    /* step 3 print one line for every minute */
     for (int m = 1; m <= last; m++)
         printf("MINUTE %d ROTTED=%d\n", m, rotted[m]);
     return last;
